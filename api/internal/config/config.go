@@ -8,21 +8,22 @@ import (
 )
 
 type Config struct {
-	AppEnv         string
-	ListenAddr     string
-	DatabaseURL    string
-	RedisURL       string
-	AdminUsername  string
-	AdminPassword  string
-	PublicBaseURL  string
-	CookieSecure   bool
-	S3Endpoint     string
+	AppEnv           string
+	ListenAddr       string
+	DatabaseURL      string
+	RedisURL         string
+	AdminUsername    string
+	AdminPassword    string
+	PublicBaseURL    string
+	CookieSecure     bool
+	S3Endpoint       string
 	S3PublicEndpoint string
-	S3Region       string
-	S3Bucket       string
-	S3AccessKey    string
-	S3SecretKey    string
-	S3PathStyle    bool
+	S3PublicBaseURL  string
+	S3Region         string
+	S3Bucket         string
+	S3AccessKey      string
+	S3SecretKey      string
+	S3PathStyle      bool
 }
 
 func Load() (*Config, error) {
@@ -37,6 +38,7 @@ func Load() (*Config, error) {
 		CookieSecure:     getbool("COOKIE_SECURE", false),
 		S3Endpoint:       os.Getenv("S3_ENDPOINT"),
 		S3PublicEndpoint: os.Getenv("S3_PUBLIC_ENDPOINT"),
+		S3PublicBaseURL:  strings.TrimRight(os.Getenv("S3_PUBLIC_BASE_URL"), "/"),
 		S3Region:         getenv("S3_REGION", "auto"),
 		S3Bucket:         os.Getenv("S3_BUCKET"),
 		S3AccessKey:      os.Getenv("S3_ACCESS_KEY"),

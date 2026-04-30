@@ -58,6 +58,28 @@ func (r *Repo) MarkFailed(ctx context.Context, id string) error {
 	return err
 }
 
+// KeysByIDs batch-loads r2_key strings for a set of media IDs. Missing IDs are
+// silently absent from the returned map (e.g. references to deleted media).
+func (r *Repo) KeysByIDs(ctx context.Context, ids []string) (map[string]string, error) {
+	out := map[string]string{}
+	if len(ids) == 0 {
+		return out, nil
+	}
+	rows, err := r.pool.Query(ctx, `select id, r2_key from media where id = any($1)`, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id, key string
+		if err := rows.Scan(&id, &key); err != nil {
+			return nil, err
+		}
+		out[id] = key
+	}
+	return out, rows.Err()
+}
+
 func scan(row pgx.Row) (*Media, error) {
 	var m Media
 	if err := row.Scan(&m.ID, &m.R2Key, &m.Mime, &m.SizeBytes, &m.Width, &m.Height, &m.DurationMs, &m.Status, &m.CreatedAt); err != nil {

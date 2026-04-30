@@ -1,4 +1,4 @@
-.PHONY: up down restart logs ps build api-shell web migrate-up migrate-down clean
+.PHONY: up down restart logs ps build api-shell web migrate-up migrate-down clean publish-api
 
 up:
 	docker compose up -d --build
@@ -32,3 +32,6 @@ migrate-down:
 
 clean:
 	docker compose down -v
+
+publish-api:
+	./scripts/docker-build-push.sh

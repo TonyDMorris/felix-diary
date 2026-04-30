@@ -28,6 +28,8 @@ export type Block = {
   created_at: string;
   updated_at: string;
   vote_counts?: { a: number; b: number };
+  media_url?: string;
+  media_urls?: { a?: string; b?: string };
 };
 
 export type PageWithBlocks = Page & {

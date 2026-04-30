@@ -26,15 +26,22 @@ type PageWithBlocks struct {
 }
 
 type Block struct {
-	ID         string          `json:"id"`
-	PageID     string          `json:"page_id"`
-	Type       string          `json:"type"`
-	Position   int             `json:"position"`
-	Payload    json.RawMessage `json:"payload"`
-	MediaID    *string         `json:"media_id"`
-	CreatedAt  time.Time       `json:"created_at"`
-	UpdatedAt  time.Time       `json:"updated_at"`
-	VoteCounts *VoteCounts     `json:"vote_counts,omitempty"`
+	ID         string            `json:"id"`
+	PageID     string            `json:"page_id"`
+	Type       string            `json:"type"`
+	Position   int               `json:"position"`
+	Payload    json.RawMessage   `json:"payload"`
+	MediaID    *string           `json:"media_id"`
+	CreatedAt  time.Time         `json:"created_at"`
+	UpdatedAt  time.Time         `json:"updated_at"`
+	VoteCounts *VoteCounts       `json:"vote_counts,omitempty"`
+	// MediaURL is the direct public URL for single-asset blocks
+	// (image/video/audio). Set on public responses when S3_PUBLIC_BASE_URL is
+	// configured.
+	MediaURL *string `json:"media_url,omitempty"`
+	// MediaURLs holds resolved URLs for multi-asset blocks like wyr (keys "a",
+	// "b" matching option_a_media_id / option_b_media_id).
+	MediaURLs map[string]string `json:"media_urls,omitempty"`
 }
 
 // VoteCounts is set on Block only for type='wyr' in public responses.

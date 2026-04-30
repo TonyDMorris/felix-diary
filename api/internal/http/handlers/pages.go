@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"strconv"
@@ -11,6 +12,7 @@ import (
 
 	"felix/api/internal/blocks"
 	"felix/api/internal/http/responses"
+	"felix/api/internal/media"
 	"felix/api/internal/pages"
 )
 
@@ -18,6 +20,86 @@ type PagesHandler struct {
 	Repo   *pages.Repo
 	Blocks *blocks.Repo
 	Votes  *blocks.VotesRepo
+	Media  *media.Service
+}
+
+// wyrPayload is the subset of fields we need to resolve wyr-block media URLs.
+type wyrPayload struct {
+	OptionAMediaID *string `json:"option_a_media_id"`
+	OptionBMediaID *string `json:"option_b_media_id"`
+}
+
+// attachMediaURLs resolves the direct public URL for every media-bearing block
+// on the page in a single batched lookup, using S3_PUBLIC_BASE_URL. When that
+// is not configured the function is a no-op and the frontend falls back to the
+// /api/v1/public/media/{id} redirect endpoint.
+func (h *PagesHandler) attachMediaURLs(ctx context.Context, bl []pages.Block) ([]pages.Block, error) {
+	if h.Media == nil || h.Media.PublicBaseURL == "" {
+		return bl, nil
+	}
+	// Collect every media id referenced — by direct block.media_id and inside
+	// wyr block payloads — so we can do one round-trip to fetch r2_keys.
+	idSet := map[string]struct{}{}
+	wyrPayloads := make([]*wyrPayload, len(bl))
+	for i := range bl {
+		if bl[i].MediaID != nil {
+			idSet[*bl[i].MediaID] = struct{}{}
+		}
+		if bl[i].Type == "wyr" && len(bl[i].Payload) > 0 {
+			var p wyrPayload
+			if err := json.Unmarshal(bl[i].Payload, &p); err == nil {
+				wyrPayloads[i] = &p
+				if p.OptionAMediaID != nil {
+					idSet[*p.OptionAMediaID] = struct{}{}
+				}
+				if p.OptionBMediaID != nil {
+					idSet[*p.OptionBMediaID] = struct{}{}
+				}
+			}
+		}
+	}
+	if len(idSet) == 0 {
+		return bl, nil
+	}
+	ids := make([]string, 0, len(idSet))
+	for id := range idSet {
+		ids = append(ids, id)
+	}
+	keys, err := h.Media.Repo.KeysByIDs(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	urlFor := func(id string) (string, bool) {
+		key, ok := keys[id]
+		if !ok {
+			return "", false
+		}
+		return h.Media.PublicURLForKey(key), true
+	}
+	for i := range bl {
+		if bl[i].MediaID != nil {
+			if u, ok := urlFor(*bl[i].MediaID); ok {
+				bl[i].MediaURL = &u
+			}
+		}
+		if p := wyrPayloads[i]; p != nil {
+			urls := map[string]string{}
+			if p.OptionAMediaID != nil {
+				if u, ok := urlFor(*p.OptionAMediaID); ok {
+					urls["a"] = u
+				}
+			}
+			if p.OptionBMediaID != nil {
+				if u, ok := urlFor(*p.OptionBMediaID); ok {
+					urls["b"] = u
+				}
+			}
+			if len(urls) > 0 {
+				bl[i].MediaURLs = urls
+			}
+		}
+	}
+	return bl, nil
 }
 
 // attachVoteCounts populates VoteCounts on every wyr block in bl, using a
@@ -91,6 +173,11 @@ func (h *PagesHandler) Get(w http.ResponseWriter, r *http.Request) {
 	bl, err = h.attachVoteCounts(r.Context(), p.ID, bl)
 	if err != nil {
 		responses.Error(w, http.StatusInternalServerError, "internal", "could not load vote counts")
+		return
+	}
+	bl, err = h.attachMediaURLs(r.Context(), bl)
+	if err != nil {
+		responses.Error(w, http.StatusInternalServerError, "internal", "could not load media urls")
 		return
 	}
 	responses.JSON(w, http.StatusOK, pages.PageWithBlocks{Page: *p, Blocks: bl})
@@ -206,6 +293,11 @@ func (h *PagesHandler) PublicLatest(w http.ResponseWriter, r *http.Request) {
 		responses.Error(w, http.StatusInternalServerError, "internal", "could not load vote counts")
 		return
 	}
+	bl, err = h.attachMediaURLs(r.Context(), bl)
+	if err != nil {
+		responses.Error(w, http.StatusInternalServerError, "internal", "could not load media urls")
+		return
+	}
 	prev, next, err := h.Repo.Neighbors(r.Context(), p)
 	if err != nil {
 		responses.Error(w, http.StatusInternalServerError, "internal", "could not load neighbours")
@@ -229,6 +321,11 @@ func (h *PagesHandler) PublicBySlug(w http.ResponseWriter, r *http.Request) {
 	bl, err = h.attachVoteCounts(r.Context(), p.ID, bl)
 	if err != nil {
 		responses.Error(w, http.StatusInternalServerError, "internal", "could not load vote counts")
+		return
+	}
+	bl, err = h.attachMediaURLs(r.Context(), bl)
+	if err != nil {
+		responses.Error(w, http.StatusInternalServerError, "internal", "could not load media urls")
 		return
 	}
 	prev, next, err := h.Repo.Neighbors(r.Context(), p)

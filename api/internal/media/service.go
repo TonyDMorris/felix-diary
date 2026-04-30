@@ -17,8 +17,19 @@ import (
 )
 
 type Service struct {
-	Repo *Repo
-	R2   *r2.Client
+	Repo          *Repo
+	R2            *r2.Client
+	PublicBaseURL string // unsigned public domain (e.g. https://media.example.com); empty => fall back to presign
+}
+
+// PublicURLForKey returns the direct, unsigned URL for an R2 object key when
+// PublicBaseURL is configured. Returns "" when not configured so callers can
+// fall back to presigned URLs.
+func (s *Service) PublicURLForKey(key string) string {
+	if s.PublicBaseURL == "" {
+		return ""
+	}
+	return s.PublicBaseURL + "/" + key
 }
 
 type InitInput struct {

@@ -27,8 +27,8 @@ spec:
     spec:
       containers:
         - name: api
-          # Build & push: docker buildx build --platform linux/arm64,linux/amd64 -t YOUR_REGISTRY/felix-api:latest --push ./api
-          image: YOUR_REGISTRY/felix-api:latest
+          # Build & push from repo root: ./scripts/docker-build-push.sh (or `make publish-api`)
+          image: tonehmorris/felix-api:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

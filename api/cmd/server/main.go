@@ -90,7 +90,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	mediaSvc := &media.Service{Repo: mediaRepo, R2: r2c}
+	mediaSvc := &media.Service{Repo: mediaRepo, R2: r2c, PublicBaseURL: cfg.S3PublicBaseURL}
 
 	router := apphttp.NewRouter(apphttp.Deps{
 		Cfg:      cfg,
@@ -100,7 +100,7 @@ func main() {
 			Sessions:     sessions,
 			CookieSecure: cfg.CookieSecure,
 		},
-		Pages:    &handlers.PagesHandler{Repo: pagesRepo, Blocks: blocksRepo, Votes: votesRepo},
+		Pages:    &handlers.PagesHandler{Repo: pagesRepo, Blocks: blocksRepo, Votes: votesRepo, Media: mediaSvc},
 		Settings: &handlers.SettingsHandler{Repo: settingsRepo},
 		Media:    &handlers.MediaHandler{Service: mediaSvc},
 		Blocks:   &handlers.BlocksHandler{Repo: blocksRepo, Votes: votesRepo},

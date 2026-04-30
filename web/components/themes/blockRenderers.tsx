@@ -2,7 +2,9 @@ import type { Block } from "@/lib/types";
 import { WhyrPoll } from "./WhyrPoll";
 
 export function PublicBlock({ block }: { block: Block }) {
-  const url = block.media_id ? `/api/v1/public/media/${block.media_id}` : null;
+  // Prefer the direct storage URL the backend resolved for us; fall back to
+  // the API redirect endpoint when S3_PUBLIC_BASE_URL isn't configured (dev).
+  const url = block.media_url ?? (block.media_id ? `/api/v1/public/media/${block.media_id}` : null);
   switch (block.type) {
     case "text":
       return (
@@ -38,16 +40,23 @@ export function PublicBlock({ block }: { block: Block }) {
           {block.payload.caption ? <figcaption><small>{String(block.payload.caption)}</small></figcaption> : null}
         </figure>
       );
-    case "wyr":
+    case "wyr": {
+      const mediaA =
+        block.media_urls?.a ??
+        (block.payload.option_a_media_id ? `/api/v1/public/media/${block.payload.option_a_media_id}` : null);
+      const mediaB =
+        block.media_urls?.b ??
+        (block.payload.option_b_media_id ? `/api/v1/public/media/${block.payload.option_b_media_id}` : null);
       return (
         <WhyrPoll
           blockId={block.id}
           optionA={(block.payload.option_a_text as string) ?? ""}
           optionB={(block.payload.option_b_text as string) ?? ""}
-          mediaA={(block.payload.option_a_media_id as string | null) ?? null}
-          mediaB={(block.payload.option_b_media_id as string | null) ?? null}
+          mediaA={mediaA}
+          mediaB={mediaB}
           initialCounts={block.vote_counts ?? { a: 0, b: 0 }}
         />
       );
+    }
   }
 }

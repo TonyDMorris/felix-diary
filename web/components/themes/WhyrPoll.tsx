@@ -8,6 +8,8 @@ type Props = {
   blockId: string;
   optionA: string;
   optionB: string;
+  // Resolved media URLs (already pointing at the storage domain when
+  // S3_PUBLIC_BASE_URL is set). Null when the option has no image.
   mediaA: string | null;
   mediaB: string | null;
   initialCounts: Counts;
@@ -55,7 +57,7 @@ export function WhyrPoll({ blockId, optionA, optionB, mediaA, mediaB, initialCou
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         <Side
           label={optionA}
-          mediaId={mediaA}
+          mediaUrl={mediaA}
           count={counts.a}
           percent={pct(counts.a)}
           revealed={voted !== null}
@@ -65,7 +67,7 @@ export function WhyrPoll({ blockId, optionA, optionB, mediaA, mediaB, initialCou
         />
         <Side
           label={optionB}
-          mediaId={mediaB}
+          mediaUrl={mediaB}
           count={counts.b}
           percent={pct(counts.b)}
           revealed={voted !== null}
@@ -85,7 +87,7 @@ export function WhyrPoll({ blockId, optionA, optionB, mediaA, mediaB, initialCou
 
 function Side({
   label,
-  mediaId,
+  mediaUrl,
   count,
   percent,
   revealed,
@@ -94,7 +96,7 @@ function Side({
   onPick,
 }: {
   label: string;
-  mediaId: string | null;
+  mediaUrl: string | null;
   count: number;
   percent: number;
   revealed: boolean;
@@ -122,9 +124,9 @@ function Side({
         overflow: "hidden",
       }}
     >
-      {mediaId && (
+      {mediaUrl && (
         <img
-          src={`/api/v1/public/media/${mediaId}`}
+          src={mediaUrl}
           alt=""
           style={{ width: "100%", aspectRatio: "1 / 1", objectFit: "cover", borderRadius: 12 }}
         />
