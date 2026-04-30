@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: felix-config
+  namespace: felix
+data:
+  APP_ENV: "production"
+  LISTEN_ADDR: ":8080"
+  COOKIE_SECURE: "true"
+  PUBLIC_BASE_URL: "https://diary.example.com"
+  S3_ENDPOINT: "https://YOUR_ACCOUNT.r2.cloudflarestorage.com"
+  S3_PUBLIC_ENDPOINT: "https://YOUR_ACCOUNT.r2.cloudflarestorage.com"
+  S3_REGION: "auto"
+  S3_BUCKET: "felix-media"
+  S3_FORCE_PATH_STYLE: "false"

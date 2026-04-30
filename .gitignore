@@ -1,0 +1,24 @@
+.env
+.env.local
+*.log
+
+# Go
+api/server
+api/bin/
+api/vendor/
+
+# Node
+web/node_modules/
+web/.next/
+web/out/
+web/.turbo/
+web/next-env.d.ts
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.idea/
+.vscode/
+.env

@@ -1,0 +1,53 @@
+import type { Block } from "@/lib/types";
+import { WhyrPoll } from "./WhyrPoll";
+
+export function PublicBlock({ block }: { block: Block }) {
+  const url = block.media_id ? `/api/v1/public/media/${block.media_id}` : null;
+  switch (block.type) {
+    case "text":
+      return (
+        <div
+          dangerouslySetInnerHTML={{ __html: (block.payload.html as string) ?? "" }}
+        />
+      );
+    case "image":
+      if (!url) return null;
+      return (
+        <figure style={{ margin: 0 }}>
+          <img
+            src={url}
+            alt={(block.payload.alt as string) ?? ""}
+            style={{ maxWidth: "100%", display: "block", borderRadius: 12, border: "3px solid var(--ink)" }}
+          />
+          {block.payload.caption ? <figcaption><small>{String(block.payload.caption)}</small></figcaption> : null}
+        </figure>
+      );
+    case "video":
+      if (!url) return null;
+      return (
+        <figure style={{ margin: 0 }}>
+          <video controls src={url} style={{ maxWidth: "100%", display: "block", borderRadius: 12, border: "3px solid var(--ink)" }} />
+          {block.payload.caption ? <figcaption><small>{String(block.payload.caption)}</small></figcaption> : null}
+        </figure>
+      );
+    case "audio":
+      if (!url) return null;
+      return (
+        <figure style={{ margin: 0 }}>
+          <audio controls src={url} style={{ width: "100%" }} />
+          {block.payload.caption ? <figcaption><small>{String(block.payload.caption)}</small></figcaption> : null}
+        </figure>
+      );
+    case "wyr":
+      return (
+        <WhyrPoll
+          blockId={block.id}
+          optionA={(block.payload.option_a_text as string) ?? ""}
+          optionB={(block.payload.option_b_text as string) ?? ""}
+          mediaA={(block.payload.option_a_media_id as string | null) ?? null}
+          mediaB={(block.payload.option_b_media_id as string | null) ?? null}
+          initialCounts={block.vote_counts ?? { a: 0, b: 0 }}
+        />
+      );
+  }
+}
