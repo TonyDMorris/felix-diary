@@ -1,5 +1,5 @@
 import { api } from "./api";
-import type { Page, PageWithBlocks } from "./types";
+import type { Block, Page, PageWithBlocks } from "./types";
 
 export async function listPages(): Promise<Page[]> {
   const res = await api<{ pages: Page[] }>("/admin/pages");
@@ -39,11 +39,14 @@ export async function unpublishPage(id: string): Promise<Page> {
 }
 
 export type BlockDraft = {
+  // Existing DB block id, when known. The backend updates in place when the id
+  // matches a row on this page so child rows (e.g. wyr_votes) survive edits.
+  id?: string | null;
   type: "text" | "image" | "video" | "audio" | "wyr";
   payload: Record<string, unknown>;
   media_id: string | null;
 };
 
-export async function saveBlocks(pageId: string, blocks: BlockDraft[]) {
-  return api(`/admin/pages/${pageId}/blocks`, { method: "PUT", body: blocks });
+export async function saveBlocks(pageId: string, blocks: BlockDraft[]): Promise<Block[]> {
+  return api<Block[]>(`/admin/pages/${pageId}/blocks`, { method: "PUT", body: blocks });
 }

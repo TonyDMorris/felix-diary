@@ -71,7 +71,7 @@ export function VideoBlock({ mediaId, caption, onChange }: Props) {
       )}
       {mediaId && url && (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <video controls src={url} style={{ maxWidth: "100%", borderRadius: 12, border: "3px solid var(--ink)" }} />
+          <video controls src={url} crossOrigin="anonymous" style={{ maxWidth: "100%", borderRadius: 12, border: "3px solid var(--ink)" }} />
           <input
             placeholder="Add a caption"
             value={caption}

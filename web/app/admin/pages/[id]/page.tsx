@@ -52,9 +52,17 @@ export default function PageEditor() {
     if (!page) return;
     setBusy(true);
     try {
-      await saveBlocks(
+      const saved = await saveBlocks(
         page.id,
-        blocks.map((b) => ({ type: b.type, payload: b.payload, media_id: b.media_id })),
+        blocks.map((b) => ({ id: b.localId, type: b.type, payload: b.payload, media_id: b.media_id })),
+      );
+      setBlocks(
+        saved.map((b) => ({
+          localId: b.id,
+          type: b.type,
+          payload: b.payload as Record<string, unknown>,
+          media_id: b.media_id,
+        })),
       );
       setSavedAt(Date.now());
     } finally {

@@ -78,7 +78,7 @@ export function ImageBlock({ mediaId, caption, onChange }: Props) {
       )}
       {mediaId && url && (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <img src={url} alt={caption} style={{ maxWidth: "100%", borderRadius: 12, border: "3px solid var(--ink)" }} />
+          <img src={url} alt={caption} crossOrigin="anonymous" style={{ maxWidth: "100%", borderRadius: 12, border: "3px solid var(--ink)" }} />
           <input
             placeholder="Add a caption"
             value={caption}

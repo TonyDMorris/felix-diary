@@ -79,6 +79,7 @@ export function VideoEditorModal({ mediaId, onClose, onReplaced }: Props) {
           <video
             ref={videoRef}
             src={src}
+            crossOrigin="anonymous"
             onLoadedMetadata={onLoadedMetadata}
             controls
             style={{ width: "100%", maxHeight: "50vh", borderRadius: 12, border: "3px solid var(--ink)" }}
